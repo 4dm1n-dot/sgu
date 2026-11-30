@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пульт СГУ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#dfe4ec;--ink:#1a2030;--mute:#5b6577;--panel:#cfd6e2;
+  --blue:#1f6bff;--red:#ff2a3a;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f18;--ink:#e8edf6;--mute:#8d98ad;--panel:#151b28}}
+:root[data-theme="dark"]{--bg:#0b0f18;--ink:#e8edf6;--mute:#8d98ad;--panel:#151b28}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.glow{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
+.glow::before,.glow::after{content:"";position:absolute;inset:0}
+.glow::before{background:radial-gradient(60% 50% at 0% 10%,rgba(31,107,255,.55),transparent 70%);animation:fa 1s steps(1) infinite}
+.glow::after{background:radial-gradient(60% 50% at 100% 10%,rgba(255,42,58,.5),transparent 70%);animation:fb 1s steps(1) infinite}
+body.light .glow{opacity:1}
+@keyframes fa{0%,40%{opacity:1}50%,100%{opacity:0}}
+@keyframes fb{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+main{position:relative;max-width:420px;margin:0 auto;padding:16px 16px 28px;display:flex;flex-direction:column;align-items:center}
+h1{font-family:"Russo One",Impact,sans-serif;font-weight:400;font-size:22px;margin:6px 0 14px;letter-spacing:.5px}
+.bar{display:flex;gap:4px;width:100%;padding:8px;border-radius:10px;background:var(--panel);border:2px solid #0006}
+.c{flex:1;height:22px;border-radius:4px;background:#1b2a4d;opacity:.55}
+.c.r{background:#4d1b22}
+body.light .c{animation:ca 1s steps(1) infinite;opacity:1}
+body.light .c.r{animation:cb 1s steps(1) infinite}
+@keyframes ca{0%,40%{background:var(--blue);box-shadow:0 0 14px var(--blue)}50%,100%{background:#1b2a4d;box-shadow:none}}
+@keyframes cb{0%,40%{background:#4d1b22;box-shadow:none}50%,90%{background:var(--red);box-shadow:0 0 14px var(--red)}100%{background:#4d1b22;box-shadow:none}}
+.stage{position:relative;margin:26px 0 8px;width:260px}
+.mic{position:relative;width:260px;height:360px;border-radius:46% 46% 40% 40%/30% 30% 70% 70%;background:linear-gradient(160deg,#2b4585,#0c1a40 55%,#17295f);box-shadow:inset 0 0 0 3px #3b5aa8,inset 0 -18px 30px #0008,0 18px 30px #0006}
+.mic::before{content:"";position:absolute;left:34px;right:34px;top:34px;bottom:56px;border-radius:44% 44% 38% 38%/26% 26% 74% 74%;background:linear-gradient(180deg,#0a1431,#040916);box-shadow:inset 0 2px 0 #fff2}
+.clip{position:absolute;left:-14px;top:78px;width:26px;height:92px;border-radius:8px;background:linear-gradient(90deg,#14224a,#2c4580);box-shadow:inset 0 0 0 2px #0a1330}
+.sw{position:absolute;top:-16px;left:112px;width:18px;height:22px;border-radius:4px 4px 0 0;background:#0f1a3c;box-shadow:inset 0 0 0 2px #3b5aa8}
+.btn{position:absolute;width:48px;height:48px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#fff,#c8ccd4 60%,#8e929c);box-shadow:0 3px 0 #555,0 6px 10px #000a;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn.on,.btn:active{transform:translateY(3px);box-shadow:0 0 0 #555,0 2px 4px #000a;background:radial-gradient(circle at 40% 35%,#fff,#aab,#7b7f89)}
+.btn:focus-visible,.ptt:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
+.lb{position:absolute;font:700 9.5px/1.1 system-ui,sans-serif;color:#e4e6ea;text-align:center;width:70px;pointer-events:none}
+.b1{left:58px;top:72px}.l1{left:47px;top:56px}
+.b2{left:154px;top:72px}.l2{left:143px;top:56px}
+.b3{left:58px;top:146px}.l3{left:47px;top:130px}
+.b4{left:154px;top:146px}.l4{left:143px;top:116px}
+.plate{position:absolute;left:62px;top:214px;width:136px;height:30px;border-radius:15px;background:linear-gradient(#243a70,#0f1d44);color:#050d26;font:italic 900 19px/30px "Russo One",Impact,sans-serif;text-align:center;text-shadow:0 1px 0 #5f7fd0;letter-spacing:1px}
+.leds{position:absolute;left:80px;top:262px;width:100px;display:flex;justify-content:space-between}
+.led{width:9px;height:9px;border-radius:50%;background:#143a14}
+.led.on{background:#3dff4a;box-shadow:0 0 8px #3dff4a}
+.ptt{position:absolute;left:-20px;top:72px;width:32px;height:104px;border-radius:12px;border:0;padding:0;background:linear-gradient(90deg,#14224a,#3a58a0 50%,#14224a);box-shadow:0 3px 0 #555,0 6px 10px #000a,inset 0 0 0 2px #1115;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ptt::after{content:"ГОВОРИТЬ";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 10px/1 system-ui,sans-serif;letter-spacing:1px;color:#e4ebff;pointer-events:none}
+.ptt.on{background:linear-gradient(90deg,#4aa860,#8be0a0 50%,#4aa860);transform:translateY(3px)}
+.mute{position:absolute;right:-20px;top:56px;width:32px;height:104px;border-radius:12px;border:0;padding:0;background:linear-gradient(90deg,#8d919b,#dfe2e8 50%,#8d919b);box-shadow:0 3px 0 #555,0 6px 10px #000a,inset 0 0 0 2px #1115;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mute::after{content:"ГЛУШИТЬ";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 9px/1 system-ui,sans-serif;letter-spacing:.5px;color:#1a1c22;pointer-events:none}
+.mute.on{background:linear-gradient(90deg,#b64a4a,#ffaaaa 50%,#b64a4a);transform:translateY(3px)}
+.cable{display:block;margin:-6px auto 0;width:100px;height:220px;overflow:visible}
+.cable path{fill:none;stroke:#0b1430;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.cap{margin-top:4px;text-align:center;min-height:56px}
+.mode{font-family:"Russo One",Impact,sans-serif;font-size:18px}
+.hint{color:var(--mute);font-size:13.5px;line-height:1.45;margin:6px 0 0;max-width:340px}
+.how{margin:18px 0 0;padding:12px 14px;width:100%;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.55}
+.how b{font-weight:700}
+.stage{transform:translateX(-14px)}
+.clip{display:none}
+.echo{position:absolute;right:-44px;top:176px;width:50px;padding:0;border:0;background:none;color:var(--ink);font:700 11px/1 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.echo .tr{position:relative;width:30px;height:58px;border-radius:15px;background:#2a2f3c;box-shadow:inset 0 2px 6px #000a;transition:background .15s}
+.echo .tr::after{content:"";position:absolute;left:3px;top:31px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#b8bdc8 60%,#7d828d);box-shadow:0 2px 4px #000a;transition:top .15s}
+.echo[aria-checked="true"] .tr{background:#2d6cff}
+.echo[aria-checked="true"] .tr::after{top:3px}
+.echo .st{color:var(--mute);font-size:10px}
+.echo:focus-visible{outline:3px solid #ffd23a;outline-offset:3px;border-radius:8px}
+
+/* ===== реалистичный вид ===== */
+body{background-image:radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.10),transparent 60%),radial-gradient(100% 50% at 50% 100%,rgba(0,0,0,.18),transparent 70%)}
+h1{text-shadow:0 1px 0 rgba(255,255,255,.25)}
+/* световая балка: корпус и линзы */
+.bar{padding:7px;gap:3px;border-radius:8px;border:0;background:linear-gradient(#2a2d34,#0d0e11);box-shadow:inset 0 0 0 2px #4b505b,inset 0 3px 6px #000c,0 6px 14px #0007,0 1px 0 #fff3}
+.c{position:relative;height:24px;border-radius:3px;box-shadow:inset 0 0 0 1px #0008,inset 0 -6px 8px #0006}
+.c::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.04) 45%,rgba(0,0,0,.28))}
+/* корпус: глянцевый пластик */
+.mic{background:
+  radial-gradient(60% 28% at 28% 14%,rgba(255,255,255,.28),transparent 70%),
+  linear-gradient(100deg,rgba(255,255,255,.14),transparent 22%,transparent 78%,rgba(0,0,0,.35)),
+  linear-gradient(170deg,#2f4a8f,#0b1a44 55%,#14265a);
+  box-shadow:inset 0 0 0 2px #0a1330,inset 0 0 0 4px #3b5aa8,inset 0 -22px 34px #000a,inset 0 14px 20px #fff1,0 26px 34px #0008,0 4px 0 #050b20}
+/* лицевая панель: матовый чёрный пластик */
+.mic::before{background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),linear-gradient(180deg,#101216,#040506);box-shadow:inset 0 0 0 2px #000,inset 0 3px 8px #000,0 1px 0 #fff3,0 -1px 0 #0008}
+.sw{background:linear-gradient(90deg,#0b1230,#33446f 45%,#0b1230);box-shadow:inset 0 0 0 2px #050a1c,0 -1px 0 #fff2}
+/* кнопки: металлический ободок и резиновый колпачок */
+.btn{width:46px;height:46px;margin:1px;background:radial-gradient(circle at 36% 28%,#fafbfd,#c4c8d1 45%,#868b97 85%);
+  box-shadow:0 0 0 3px #08090b,0 0 0 5px #5b606c,0 0 0 6px #14161a,0 5px 0 6px #07080a,0 8px 10px 6px #000a,inset 0 -4px 6px #0005,inset 0 2px 2px #fff}
+.btn.on,.btn:active{transform:translateY(3px);background:radial-gradient(circle at 40% 34%,#e6e8ee,#a4a9b4 55%,#6c717d);
+  box-shadow:0 0 0 3px #08090b,0 0 0 5px #5b606c,0 0 0 6px #14161a,0 2px 0 6px #07080a,0 3px 5px 6px #000a,inset 0 3px 6px #0006}
+.lb{color:#eceff4;text-shadow:0 1px 1px #000;letter-spacing:.3px}
+/* табличка: шлифованный металл */
+.plate{background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,transparent 1px 3px),linear-gradient(#d3d7de,#8c919c 55%,#b9bdc6);color:#262a33;text-shadow:0 1px 0 #fffa;box-shadow:inset 0 0 0 1px #4d525d,inset 0 2px 2px #fff8,0 2px 3px #000b}
+.plate::before,.plate::after{content:"";position:absolute;top:11px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#777 70%);box-shadow:inset 0 0 0 1px #333}
+.plate::before{left:8px}.plate::after{right:8px}
+/* светодиоды в оправе */
+.led{width:10px;height:10px;background:radial-gradient(circle at 35% 30%,#2a6a2a,#0c2a0c);box-shadow:0 0 0 2px #08090b,0 0 0 3px #4a4f5a,inset 0 1px 1px #fff3}
+.led.on{background:radial-gradient(circle at 35% 30%,#d6ffd9,#3dff4a 55%,#13a81f);box-shadow:0 0 0 2px #08090b,0 0 0 3px #4a4f5a,0 0 10px 2px #3dff4a}
+/* боковые кнопки: рифлёная резина */
+.ptt,.mute{border-radius:14px;box-shadow:0 0 0 2px #05060a,0 0 0 3px #4a4f5c,0 4px 0 3px #05060a,0 8px 10px 3px #000a,inset 0 0 0 1px #fff2}
+.ptt{background:repeating-linear-gradient(0deg,rgba(0,0,0,.45) 0 2px,rgba(255,255,255,.07) 2px 6px),linear-gradient(90deg,#0d1636,#3e5fae 48%,#0d1636)}
+.ptt.on{background:repeating-linear-gradient(0deg,rgba(0,0,0,.40) 0 2px,rgba(255,255,255,.07) 2px 6px),linear-gradient(90deg,#17702b,#5fdc7b 48%,#17702b);box-shadow:0 0 0 2px #05060a,0 0 0 3px #4a4f5c,0 1px 0 3px #05060a,0 3px 5px 3px #000a,0 0 16px 2px #3dff4a66}
+.mute{background:repeating-linear-gradient(0deg,rgba(0,0,0,.45) 0 2px,rgba(255,255,255,.06) 2px 6px),linear-gradient(90deg,#3a0f12,#a23a40 48%,#3a0f12)}
+.mute.on{background:repeating-linear-gradient(0deg,rgba(0,0,0,.40) 0 2px,rgba(255,255,255,.08) 2px 6px),linear-gradient(90deg,#6b1519,#ff6a70 48%,#6b1519);box-shadow:0 0 0 2px #05060a,0 0 0 3px #4a4f5c,0 1px 0 3px #05060a,0 3px 5px 3px #000a}
+.ptt::after,.mute::after{color:#f1f4fb;text-shadow:0 1px 1px #000}
+/* кабель: муфта и витки с бликом */
+.boot{position:absolute;left:104px;top:340px;width:52px;height:34px;border-radius:6px 6px 14px 14px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 2px,transparent 2px 6px),linear-gradient(90deg,#050608,#2b2e35 45%,#050608);box-shadow:inset 0 0 0 1px #000,0 3px 5px #0009;z-index:1}
+.cable{position:relative;z-index:2;margin-top:-4px}
+.cable path{stroke:#07080b;stroke-width:7.5;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.45))}
+.cable path.hl{stroke:rgba(255,255,255,.28);stroke-width:1.8;filter:none;transform:translate(-1.6px,-1.6px)}
+/* тумблер эхо */
+.echo .tr{box-shadow:inset 0 3px 7px #000c,0 0 0 2px #14161a,0 0 0 3px #5b606c,0 1px 0 3px #fff3}
+.b3{top:158px}.l3{top:142px}.b4{top:158px}.l4{top:128px}
+.cable path{stroke:#23262d}
+.cable path.hl{stroke:rgba(255,255,255,.35)}
+
+/* ===== режимы стробоскопов ===== */
+.c{--cc:var(--blue);--cd:#1b2a4d}.c.r{--cc:var(--red);--cd:#4d1b22}
+.lm{min-height:16px;margin:8px 0 0;font:700 11px/1 system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+@keyframes da{0%,8%{background:var(--blue);box-shadow:0 0 14px var(--blue)}9%,16%{background:#1b2a4d;box-shadow:none}17%,24%{background:var(--blue);box-shadow:0 0 14px var(--blue)}25%,100%{background:#1b2a4d;box-shadow:none}}
+@keyframes db{0%,49%{background:#4d1b22;box-shadow:none}50%,58%{background:var(--red);box-shadow:0 0 14px var(--red)}59%,66%{background:#4d1b22;box-shadow:none}67%,74%{background:var(--red);box-shadow:0 0 14px var(--red)}75%,100%{background:#4d1b22;box-shadow:none}}
+@keyframes chase{0%,12%{background:var(--cc);box-shadow:0 0 14px var(--cc)}13%,100%{background:var(--cd);box-shadow:none}}
+@keyframes pulse{0%,10%{background:var(--cc);box-shadow:0 0 14px var(--cc)}11%,20%{background:var(--cd);box-shadow:none}21%,30%{background:var(--cc);box-shadow:0 0 14px var(--cc)}31%,100%{background:var(--cd);box-shadow:none}}
+@keyframes ga3{0%,8%{opacity:1}9%,16%{opacity:0}17%,24%{opacity:1}25%,100%{opacity:0}}
+@keyframes gb3{0%,49%{opacity:0}50%,58%{opacity:1}59%,66%{opacity:0}67%,74%{opacity:1}75%,100%{opacity:0}}
+@keyframes g5{0%,10%{opacity:1}11%,20%{opacity:0}21%,30%{opacity:1}31%,100%{opacity:0}}
+body[data-strobe="2"] .c,body[data-strobe="2"] .c.r{animation-duration:.3s}
+body[data-strobe="2"] .glow::before,body[data-strobe="2"] .glow::after{animation-duration:.3s}
+body[data-strobe="3"] .c{animation:da 1s steps(1) infinite}
+body[data-strobe="3"] .c.r{animation:db 1s steps(1) infinite}
+body[data-strobe="3"] .glow::before{animation:ga3 1s steps(1) infinite}
+body[data-strobe="3"] .glow::after{animation:gb3 1s steps(1) infinite}
+body[data-strobe="4"] .c,body[data-strobe="4"] .c.r{animation:chase 1s steps(1) infinite;animation-delay:calc(var(--i) * .125s)}
+body[data-strobe="5"] .c,body[data-strobe="5"] .c.r{animation:pulse 1s steps(1) infinite}
+body[data-strobe="5"] .glow::before,body[data-strobe="5"] .glow::after{animation:g5 1s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){.c,.glow::before,.glow::after{animation-duration:2s!important}}
+
+/* ===== ещё реалистичнее ===== */
+/* корпус: фактура пластика и тонкая кромка света */
+.mic{background:
+  radial-gradient(70% 22% at 30% 10%,rgba(255,255,255,.34),transparent 72%),
+  radial-gradient(40% 60% at 92% 55%,rgba(120,160,255,.16),transparent 70%),
+  linear-gradient(100deg,rgba(255,255,255,.16),transparent 20%,transparent 76%,rgba(0,0,0,.45)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(170deg,#2c4a96,#091845 55%,#12265f);
+  background-blend-mode:normal,normal,normal,soft-light,normal;
+  box-shadow:inset 0 0 0 2px #060d26,inset 0 0 0 3px #4a6bc0,inset 0 0 0 5px #0b1740,inset 0 -26px 38px #000b,inset 0 16px 22px #fff2,0 30px 38px #000a,0 6px 0 #040920}
+.mic::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),linear-gradient(180deg,#14161b,#030304);background-blend-mode:soft-light,normal,normal;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px #2a2d35,inset 0 6px 12px #000,0 1px 0 #fff4,0 -1px 0 #0009}
+/* кнопки: чёрный купол в хромированном ободке */
+.btn{background:radial-gradient(circle at 36% 26%,#6a6f7b,#2b2e36 38%,#0d0e11 80%);
+  box-shadow:0 0 0 2px #050507,0 0 0 4px #d5d9e2,0 0 0 5px #6d727e,0 0 0 7px #0b0c0f,0 5px 0 7px #050506,0 9px 12px 7px #000b,inset 0 -5px 8px #000a,inset 0 2px 3px #fff4}
+.btn::after{content:"";position:absolute;left:9px;top:5px;width:26px;height:13px;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.btn.on,.btn:active{background:radial-gradient(circle at 40% 34%,#555a66,#23262d 45%,#08090b 85%);
+  box-shadow:0 0 0 2px #050507,0 0 0 4px #c2c6cf,0 0 0 5px #6d727e,0 0 0 7px #0b0c0f,0 2px 0 7px #050506,0 4px 6px 7px #000b,inset 0 4px 8px #000c}
+.btn.on::after,.btn:active::after{opacity:.5}
+/* решётка динамика */
+.leds::after{content:"";position:absolute;left:8px;top:25px;width:84px;height:12px;background:radial-gradient(circle,#000 0 1.6px,transparent 2px) 0 0/7px 7px;opacity:.9;filter:drop-shadow(0 1px 0 #fff2)}
+/* линзы балки: рефлектор из светодиодных точек */
+.c::before{content:"";position:absolute;inset:3px;border-radius:2px;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.5) 0 .8px,transparent 1.4px) 0 0/6px 6px;opacity:.55}
+.bar{background:linear-gradient(#34373f,#0b0c0f 70%,#1b1d23);box-shadow:inset 0 0 0 2px #565b67,inset 0 0 0 4px #0a0b0e,inset 0 4px 8px #000d,0 8px 18px #0009,0 1px 0 #fff4}
+/* кабель: трубка с объёмом */
+.cable path{stroke:#0c0d10;stroke-width:8.4}
+.cable path.mid{stroke:#444852;stroke-width:4.8;filter:none;transform:translate(-.9px,-.9px)}
+.cable path.hl{stroke:rgba(255,255,255,.5);stroke-width:1.5;transform:translate(-2px,-2px)}
+.boot{background:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 2px,rgba(0,0,0,.35) 2px 6px),linear-gradient(90deg,#030304,#3a3d45 42%,#030304)}
+/* тени от предметов на странице */
+.stage::before{content:"";position:absolute;left:-10px;right:-10px;bottom:-6px;height:30px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.35),transparent 72%);pointer-events:none;z-index:0}
+/* нижний ряд: AIR-HORN, SIREN, ГОРЯЧАЯ КЛАВИША */
+.b3{left:43px}.l3{left:31px}
+.b4{left:169px}.l4{left:160px;width:64px}
+.b5{left:109px;top:161px;width:40px;height:40px;background:radial-gradient(circle at 36% 26%,#a35050,#4a1618 38%,#140708 80%)}
+.b5::after{left:7px;top:4px;width:22px;height:11px}
+.l5{left:99px;top:145px;width:60px}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<main>
+  <h1>Пульт СГУ</h1>
+  <div class="bar" id="bar"></div>
+  <div class="lm" id="lm"></div>
+
+  <div class="stage">
+    <div class="mic">
+      <div class="sw"></div><div class="clip"></div>
+      <span class="lb l1">MANUAL</span><button class="btn b1" data-k="manual" aria-label="Manual"></button>
+      <span class="lb l2">СВЕТ</span><button class="btn b2" data-k="light" aria-label="Свет"></button>
+      <span class="lb l3">AIR-HORN</span><button class="btn b3" data-k="horn" aria-label="Air-horn"></button>
+      <span class="lb l4">ГОРЯЧАЯ КЛАВИША</span><button class="btn b4" data-k="hot" aria-label="Горячая клавиша"></button>
+      <span class="lb l5">SIREN</span><button class="btn b5" data-k="siren" aria-label="Siren"></button>
+      <div class="plate">ЭЛИНА</div>
+      <div class="leds"><i class="led" id="led1"></i><i class="led" id="led2"></i><i class="led" id="led3"></i></div>
+      <button class="ptt" data-k="ptt" aria-label="Говорилка"></button>
+      <button class="mute" data-k="mute" aria-label="Глушение звука"></button>
+    </div>
+    <button class="echo" id="echo" role="switch" aria-checked="true" aria-label="Эхо"><span>ЭХО</span><span class="tr"></span><span class="st">ВКЛ</span></button>
+    <div class="boot"></div>
+    <svg class="cable" viewBox="0 0 100 220" aria-hidden="true"><path id="coil"/><path id="coil3" class="mid"/><path id="coil2" class="hl"/></svg>
+  </div>
+
+  <div class="cap">
+    <div class="mode" id="mode">Сирена выключена</div>
+    <p class="hint" id="hint">Нажмите «Горячую клавишу», чтобы включить сирену.</p>
+  </div>
+
+  <div class="how">
+    <b>Горячая клавиша</b>: меняет режим по кругу: Patrol, Hit, Attention. Пока она зажата, светодиоды показывают режим: один, два или три. В остальное время все три горят, пока включена мигалка.<br>
+    <b>Patrol</b>: SIREN включает и выключает вейл. <b>Hit</b>: SIREN включает и выключает Yelp (быстрый вейл), MANUAL бейте сами, он идёт сверху вниз, а кряк ниже. <b>Attention</b>: SIREN запускает одиночное «виу», MANUAL быстрый со спадом около двух секунд, кряк выше.<br>
+    <b>SIREN</b>: включает сирену в выбранном режиме.<br>
+    <b>MANUAL</b>: бьёт сразу на полную, пока держите, тон растёт до 1500 Гц, отпустите, он плавно падает.<br>
+    <b>AIR-HORN</b>: держите, «кряк» звучит, пока кнопка зажата.<br>
+    <b>СВЕТ</b>: включает балку, каждое нажатие меняет режим: попеременно, быстрый строб, двойной строб, бегущий огонь, все вместе, выкл.<br>
+    <b>Левая боковая кнопка</b>: говорилка. Держите и говорите, голос сразу идёт в динамик. Лучше в наушниках, иначе будет свист.<br>
+    <b>Правая боковая кнопка</b>: быстро глушит сирену. Звук сразу готов дальше: можно бить MANUAL или включать любой тон, ничего возвращать не нужно.<br>
+    На клавиатуре: M, A, L, H, P, S (сирена), X (стоп сирены).
+  </div>
+</main>
+
+<script>
+(function(){
+  // light bar cells
+  var bar=document.getElementById('bar');
+  for(var i=0;i<8;i++){var d=document.createElement('div');d.className='c'+(i>3?' r':'');d.style.setProperty('--i',i);bar.appendChild(d)}
+  // coil cable
+  var pts=[];
+  for(var t=0;t<=14*Math.PI;t+=.35){pts.push((50+30*Math.sin(t)+Math.sin(t/9)*6).toFixed(1)+','+(4+t*5.2+9*Math.cos(t)).toFixed(1))}
+  document.getElementById('coil').setAttribute('d','M'+pts.join(' L'));document.getElementById('coil2').setAttribute('d','M'+pts.join(' L'));document.getElementById('coil3').setAttribute('d','M'+pts.join(' L'));
+
+  var ac,bus,sirenGate,sGain,o1,o2,pk,noiseBuf,tail,dry,micGain,muted=false,selIdx=0,tailing=false,tailRate=.4,hotHeld=false,restartSingle=false,echoOn=true,micErr=false,nextCr=0,manual=false,wasM=false,mh=0,modeIdx=-1,horn=null,mf=150,lightOn=false,lightMode=0,lightNames=['','Попеременно','Быстрый строб','Двойной строб','Бегущий огонь','Все вместе'],tm=0,t0=0,lastMode=-2,fadeToHit=false,yelp=false,yt0=0;
+  var modes=[['Патруль','PATROL'],['Hit','HIT'],['Attention','ATTENTION']];
+  var $=function(id){return document.getElementById(id)};
+
+  function impulse(sec){
+    var n=Math.floor(ac.sampleRate*sec),b=ac.createBuffer(2,n,ac.sampleRate);
+    for(var ch=0;ch<2;ch++){var d=b.getChannelData(ch);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.8)}
+    return b;
+  }
+
+  function init(){
+    if(ac){if(ac.state==='suspended')ac.resume();return}
+    ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+    var sh=ac.createWaveShaper(),c=new Float32Array(2048);
+    for(var i=0;i<2048;i++){var x=i/1024-1;c[i]=Math.tanh(2.4*x)*.9}
+    sh.curve=c;sh.oversample='2x';
+    var hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=380;hp.Q.value=.5412;
+    pk=ac.createBiquadFilter();pk.type='peaking';pk.frequency.value=1150;pk.Q.value=1.5;pk.gain.value=4;
+    var pk2=ac.createBiquadFilter();pk2.type='peaking';pk2.frequency.value=1150;pk2.Q.value=1.5;pk2.gain.value=0;
+    var lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.Q.value=.5412;
+    var cm=ac.createDynamicsCompressor();
+    var conv=ac.createConvolver();conv.buffer=impulse(1.6);
+    var wet=ac.createGain();wet.gain.value=echoOn?.3:0;window._wet=wet;
+    bus=ac.createGain();bus.gain.value=1.4;
+    sirenGate=ac.createGain();sirenGate.gain.value=1;
+    bus.connect(sirenGate);sirenGate.connect(sh);sh.connect(hp);var hp2=ac.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=380;hp2.Q.value=1.3065;hp.connect(hp2);hp2.connect(pk);pk.connect(pk2);var lp2=ac.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=1800;lp2.Q.value=1.3065;pk2.connect(lp);lp.connect(lp2);
+    lp2.connect(cm);lp2.connect(conv);conv.connect(wet);wet.connect(cm);cm.connect(ac.destination);
+    tail=ac.createGain();tail.connect(cm);tail.connect(conv);
+    dry=ac.createGain();dry.connect(cm);
+
+    noiseBuf=ac.createBuffer(1,Math.floor(ac.sampleRate*.4),ac.sampleRate);
+    var nd=noiseBuf.getChannelData(0);for(var j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;
+
+    var N=40,re=new Float32Array(N),im=new Float32Array(N);
+    for(var n=1;n<N;n++)im[n]=(n%2?1:.18)/n;
+    var pw=ac.createPeriodicWave(re,im);
+    o1=ac.createOscillator();o2=ac.createOscillator();
+    o1.setPeriodicWave(pw);o2.setPeriodicWave(pw);o2.detune.value=8;
+    o1.frequency.value=300;o2.frequency.value=300;
+    var g2=ac.createGain();g2.gain.value=.6;
+    sGain=ac.createGain();sGain.gain.value=0;
+    o1.connect(sGain);o2.connect(g2);g2.connect(sGain);sGain.connect(bus);
+    o1.start();o2.start();
+    tm=ac.currentTime;
+    initMic();
+    requestAnimationFrame(loop);
+  }
+
+  // параметры сняты со спектрограммы вашей записи
+  function gf(f){var v=(f-160)/400;return v<.03?0:Math.min(1,v)}   // рупор глушит низ
+  function rise(p){return 300+1230*(1-Math.pow(1-p,2.4))}
+  function rise2(p){return 150*Math.pow(1363/150,p)}
+  function rise3(p){return 1604-1025*(1-Math.pow(1-p,2.4))}       // быстрый подъём 300 → 1530 Гц за 1,1 с
+  function tone(m,tt){
+    if(m===0){var p=tt%3;return [p<1.1?480+1050*(1-Math.pow(1-p/1.1,2.4)):1530*Math.exp(-.61*(p-1.1)),1]}
+    if(m===2){return [tt<1?rise(tt):1530*Math.exp(-1.1*(tt-1)),1]}
+    // HIT — тихое положение без фонового тона.
+    return [150,0];
+  }
+
+  // «Кряк» по вашей записи: основной тон 68,97 Гц, гармоники 9..27 с пиками на 895, 1101, 1308 Гц.
+  // Удар без нарастания, ровное удержание, резкий обрыв, без эха. Играет, пока держите кнопку.
+  var kOsc=null;
+  function crackOn(){
+    if(kOsc)return;
+    var F0=selIdx===1?46:(selIdx===2?100:68.97),N=Math.floor(3500/F0)+1,re=new Float32Array(N),im=new Float32Array(N),t=ac.currentTime;
+    var A={1:.09,2:.12,3:.04,4:.04,5:.08,6:.06,7:.06,8:.11,9:.2,10:.44,11:.45,12:.32,13:1,14:.5,15:.4,16:.8,17:.34,18:.12,19:.6,20:.55,21:.28,22:.1,23:.15,24:.1,25:.25,26:.1,27:.12,44:.08};
+    for(var k=1;k<N;k++){var fq=k*F0/68.97,i0=Math.floor(fq),fr=fq-i0,a0=A[i0]!==undefined?A[i0]:(i0>27?.03:0),a1=A[i0+1]!==undefined?A[i0+1]:(i0+1>27?.03:0);im[k]=a0+(a1-a0)*fr}
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.setPeriodicWave(ac.createPeriodicWave(re,im));o.frequency.value=F0;
+    g.gain.setValueAtTime(.9,t);
+    var sh=ac.createWaveShaper(),cv=new Float32Array(512);
+    for(var j=0;j<512;j++){var x=j/256-1;cv[j]=Math.tanh(1.6*x)/Math.tanh(1.6)}
+    sh.curve=cv;
+    var n=ac.createBufferSource(),bp=ac.createBiquadFilter(),ng=ac.createGain();
+    n.buffer=noiseBuf;n.loop=true;bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.7;ng.gain.value=.05;
+    n.connect(bp);bp.connect(ng);ng.connect(g);
+    o.connect(sh);sh.connect(g);g.connect(tail);o.start();n.start();
+    kOsc={o:o,n:n,g:g};
+  }
+  function crackOff(){
+    if(!kOsc)return;var k=kOsc,t=ac.currentTime;kOsc=null;
+    k.g.gain.cancelScheduledValues(t);k.g.gain.setValueAtTime(k.g.gain.value,t);k.g.gain.linearRampToValueAtTime(0,t+.002);
+    setTimeout(function(){try{k.o.stop();k.n.stop()}catch(_){}},60);
+  }
+
+  function loop(){
+    var t=ac.currentTime,dt=Math.min(.05,t-tm),f,g,buzz=false;tm=t;
+    if(manual){
+      if(!wasM){mh=(modeIdx!==1&&mf>150)?Math.max(0,Math.min(1,Math.log(mf/150)/Math.log(1363/150)))*(selIdx===2?.6:.75):0}
+      mh+=dt;mf=(modeIdx===1?rise3:rise2)(Math.min(1,mh/(modeIdx===1?.9:(selIdx===2?.6:.75))));f=mf;g=1;
+    }else if(tailing){
+      mf=Math.max(100,mf*Math.exp(-tailRate*dt));f=mf;g=gf(f);
+      if(f<=172){g=0;tailing=false;mf=150}
+    }else if(modeIdx===1&&yelp){
+      var yp=((t-yt0)%.3)/.3;f=480*Math.pow(1530/480,.5-.5*Math.cos(2*Math.PI*yp));mf=f;g=gf(f);
+    }else if(modeIdx===1&&fadeToHit){
+      mf=Math.max(100,mf*Math.exp(-.4*dt));f=mf;g=gf(f);
+      if(f<=172){g=0;fadeToHit=false;mf=150}
+    }else if(modeIdx>=0){
+      if(modeIdx!==lastMode||restartSingle){t0=t;restartSingle=false}
+      var r=tone(modeIdx,t-t0);f=r[0];mf=Math.max(150,f);
+      g=modeIdx===1?0:r[1]*gf(f);
+      if(modeIdx===2&&t-t0>3.2)modeIdx=-1;
+    }else{
+      mf=Math.max(100,mf*Math.exp((muted?-7:-.4)*dt));f=mf;g=gf(f);
+    }
+    wasM=manual;lastMode=modeIdx;
+    o1.frequency.setTargetAtTime(f,t,.006);
+    o2.frequency.setTargetAtTime(f,t,.006);
+    o2.detune.setTargetAtTime(buzz?4:8,t,.02);
+    sGain.gain.setTargetAtTime(g*0.6,t,.01);
+    requestAnimationFrame(loop);
+  }
+
+  function click(hi){
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.type='square';o.frequency.value=hi?1700:1100;
+    g.gain.setValueAtTime(.15,ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime+.04,.01);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15);
+  }
+
+  // говорилка: микрофон открывается один раз при первом нажатии, дальше кнопка только мгновенно открывает звук
+  function initMic(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr=true;return}
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(st){
+      var src=ac.createMediaStreamSource(st);
+      var h=ac.createBiquadFilter();h.type='highpass';h.frequency.value=300;
+      var l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=3800;
+      var pre=ac.createGain();pre.gain.value=3;
+      var sh=ac.createWaveShaper(),cv=new Float32Array(512);
+      for(var i=0;i<512;i++){var x=i/256-1;cv[i]=Math.max(-1,Math.min(1,x*1.6))}
+      sh.curve=cv;
+      var pkm=ac.createBiquadFilter();pkm.type='peaking';pkm.frequency.value=1400;pkm.Q.value=1;pkm.gain.value=5;
+      micGain=ac.createGain();micGain.gain.value=0;
+      src.connect(h);h.connect(l);l.connect(pre);var cr=ac.createScriptProcessor(256,1,1),hold=0,cnt=0,step=Math.max(1,Math.round(ac.sampleRate/12000));
+      cr.onaudioprocess=function(e){var a=e.inputBuffer.getChannelData(0),o=e.outputBuffer.getChannelData(0);for(var n=0;n<a.length;n++){if(cnt++%step===0)hold=Math.round(a[n]*64)/64;o[n]=hold}};
+      var ps=ac.createScriptProcessor(256,1,1),B=8192,pb=new Float32Array(B),wi=0,ph=0,W=1800,inc=(1-Math.pow(2,-4/12))/W;
+      function rd(x){var i=Math.floor(x),f=x-i,a=((i%B)+B)%B,b=(a+1)%B;return pb[a]*(1-f)+pb[b]*f}
+      ps.onaudioprocess=function(e){var a=e.inputBuffer.getChannelData(0),o=e.outputBuffer.getChannelData(0);for(var n=0;n<a.length;n++){pb[wi]=a[n];var c=Math.cos(Math.PI*ph),c2=c*c;o[n]=rd(wi-ph*W)*(1-c2)+rd(wi-((ph+.5)%1)*W)*c2;ph+=inc;if(ph>=1)ph-=1;wi=(wi+1)%B}};
+      window._cr=cr;window._ps=ps;pre.connect(ps);ps.connect(cr);cr.connect(sh);sh.connect(pkm);pkm.connect(micGain);var lim=ac.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=12;micGain.connect(lim);lim.connect(ac.destination);
+      if(pttOn)micOn();
+    }).catch(function(){micErr=true;ui()});
+  }
+  function micOn(){if(micGain){micGain.gain.cancelScheduledValues(0);micGain.gain.setTargetAtTime(1,ac.currentTime,.002)}}
+  function micOff(){if(micGain){micGain.gain.cancelScheduledValues(0);micGain.gain.setTargetAtTime(0,ac.currentTime,.002)}}
+
+  function muteAll(){
+    if(!sirenGate)return;
+    tailing=false;if(modeIdx===0||modeIdx===2){modeIdx=-1}
+    fadeToHit=false;yelp=false;
+    var t=ac.currentTime;
+    sirenGate.gain.cancelScheduledValues(t);
+    sirenGate.gain.setValueAtTime(sirenGate.gain.value,t);
+    sirenGate.gain.linearRampToValueAtTime(0,t+.22);
+    muted=true;
+  }
+  function restoreSound(){
+    if(!sirenGate||!muted)return;
+    var t=ac.currentTime;
+    sirenGate.gain.cancelScheduledValues(t);
+    sirenGate.gain.setValueAtTime(sirenGate.gain.value,t);
+    sirenGate.gain.linearRampToValueAtTime(1,t+.07);
+    muted=false;
+  }
+
+  function ui(){
+    var shown=hotHeld?selIdx+1:(lightOn?3:0);
+    $('led1').className='led'+(shown>=1?' on':'');
+    $('led2').className='led'+(shown>=2?' on':'');
+    $('led3').className='led'+(shown>=3?' on':'');
+    document.body.classList.toggle('light',lightOn);
+    document.body.setAttribute('data-strobe',lightMode);
+    $('lm').textContent=lightMode?'Свет: '+lightNames[lightMode]:'';
+    var m=$('mode'),h=$('hint');m.textContent='';h.textContent='';
+    if(micErr)h.textContent='Нет доступа к микрофону. Разрешите его в настройках браузера.';
+    else if(pttOn)h.textContent='Громкоговоритель включён, говорите.';
+  }
+
+  var pttOn=false;
+  var down={
+    manual:function(){manual=true;fadeToHit=false;tailing=false},
+    horn:function(){horn=1;crackOn()},
+    light:function(){lightMode=(lightMode+1)%lightNames.length;lightOn=lightMode>0},
+    hot:function(){hotHeld=true;yelp=false;selIdx=(selIdx+1)%modes.length;if(selIdx===1){fadeToHit=(modeIdx===0||modeIdx===2);modeIdx=1}else{fadeToHit=false;modeIdx=-1}},
+    siren:function(){if(selIdx===1){tailing=false;if(yelp){yelp=false;fadeToHit=true}else{yelp=true;fadeToHit=false;yt0=ac.currentTime}return}tailing=false;fadeToHit=false;if(selIdx===2){modeIdx=2;restartSingle=true}else{modeIdx=(modeIdx===0)?-1:0}},
+    ptt:function(){pttOn=true;micOn()},
+    mute:function(){muteAll()},
+    stop:function(){var wy=yelp;yelp=false;modeIdx=selIdx===1?1:-1;fadeToHit=wy&&selIdx===1}
+  };
+  var up={
+    manual:function(){manual=false;tailing=(modeIdx===-1);tailRate=(selIdx===2?.75:.4)},
+    hot:function(){hotHeld=false},
+    horn:function(){horn=null;crackOff()},
+    ptt:function(){pttOn=false;micOff()}
+  };
+  function press(k,el){init();if(k!=='mute')restoreSound();el&&el.classList.add('on');down[k]&&down[k]();ui()}
+  function release(k,el){el&&el.classList.remove('on');up[k]&&up[k]();ui()}
+
+  document.querySelectorAll('[data-k]').forEach(function(el){
+    var k=el.dataset.k,held=false;
+    el.addEventListener('pointerdown',function(e){e.preventDefault();if(held)return;held=true;try{el.setPointerCapture(e.pointerId)}catch(_){}press(k,el)});
+    var end=function(){if(!held)return;held=false;release(k,el)};
+    el.addEventListener('pointerup',end);
+    el.addEventListener('pointercancel',end);
+    el.addEventListener('lostpointercapture',end);
+    el.addEventListener('contextmenu',function(e){e.preventDefault()});
+  });
+
+  var keys={m:'manual',a:'horn',l:'light',h:'hot',p:'ptt',x:'stop',s:'siren'};
+  addEventListener('keydown',function(e){
+    var k=keys[e.key.toLowerCase()];if(!k||e.repeat)return;
+    press(k,document.querySelector('[data-k="'+k+'"]'));
+  });
+  addEventListener('keyup',function(e){
+    var k=keys[e.key.toLowerCase()];if(!k)return;
+    release(k,document.querySelector('[data-k="'+k+'"]'));
+  });
+  var eb=document.getElementById('echo');
+  eb.addEventListener('click',function(){
+    echoOn=!echoOn;eb.setAttribute('aria-checked',String(echoOn));eb.querySelector('.st').textContent=echoOn?'ВКЛ':'ВЫКЛ';
+    if(window._wet)window._wet.gain.setTargetAtTime(echoOn?.3:0,ac.currentTime,.02);
+  });
+  ui();
+})();
+</script>
+</body>
+</html>
